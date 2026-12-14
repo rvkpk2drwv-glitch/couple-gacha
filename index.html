@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8dce9">
+<title>♡ COUPLE GACHA ♡</title>
+<style>
+:root{--pink:#d96f9f;--pink2:#f8dce9;--ink:#493744;--muted:#8b7885;--paper:#fffafd;--line:#f0dce7}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff7fb,#fce8f1 55%,#fffafd);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh}
+main{max-width:650px;margin:auto;padding:24px 16px 40px}
+header{text-align:center;padding:12px 0 20px}h1{font-size:30px;letter-spacing:1px;color:var(--pink);margin:4px 0 6px}header p{font-size:13px;color:var(--muted);margin:0}
+.card{background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 5px 18px #b76a8b10}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}.label{font-weight:750;font-size:14px}.value{font-size:17px;font-weight:650;line-height:1.55;margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.tag{background:#f9e6ef;color:#a34476;border-radius:999px;padding:7px 12px;font-weight:650;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 13px;font-weight:700}
+.small{background:#fff3f8;border:1px solid #f0d4e2;color:#a34476;font-size:12px;padding:8px 10px;white-space:nowrap}
+.primary{display:block;width:100%;background:linear-gradient(100deg,#d96f9f,#ec9abd);color:white;padding:16px;font-size:16px;box-shadow:0 6px 16px #d96f9f38}
+.secondary{background:#fff;color:#a34476;border:1px solid #e9cada}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 2px 12px}.count{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:16px}
+button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #e7a6c4;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>♡ COUPLE GACHA ♡</h1><p>ふたりの物語をランダム生成！</p></header>
+<section id="items"></section>
+<div class="actions"><span class="count" id="count">再抽選回数：0回</span><button class="secondary" id="copy">▢ お題をコピー</button></div>
+<button class="primary" id="all">🎲 全部まとめてガチャ！</button>
+<footer>気に入った項目はそのままにして、ほかだけ引き直せるよ ♡</footer>
+</main>
+<script>
+const pools={
+scenario:["雨宿りで偶然の再会","眠れない夜の電話","秘密を共有することになった","帰りたくない夜","思いがけない看病","ふたりきりの休日","喧嘩した翌朝","忘れ物を届けに来た","約束を破った日","初めて弱さを見せた瞬間","偶然同じ店に居合わせる","別れ際に呼び止められる","相手の知らない一面を見つける","久しぶりに同じ夢を見る","何気ない嘘がばれる","二人だけの秘密の計画"],
+place:["人気のない駅のホーム","深夜のコンビニ","雨の降る車内","薄暗いホテルの一室","放課後の教室","海辺の防波堤","誰もいない遊園地","夜景の見える展望台","古い喫茶店","相手の自宅","終電後の駅前","夕暮れの公園","人けのない路地裏","ホテルのラウンジ","静かな図書館","夏祭りの帰り道"],
+event:["突然の停電が起きる","終電を逃してしまう","昔の写真が見つかる","知らない人に恋人と間違われる","片方が熱を出す","大切なものをなくす","突然の雨に降られる","寝落ちしてしまう","本音が口からこぼれる","思いがけない来客がある","スマホの充電が切れる","思わず手を握ってしまう","昔の約束を思い出す","相手の名前を寝言で呼ぶ","帰るタイミングを失う","思い出の曲が流れる"],
+keywords:["体温","残り香","指先","嘘","約束","雨音","体格差","独占欲","寝癖","微熱","沈黙","香水","視線","秘密","手紙","嫉妬","寝顔","距離感","夕焼け","合鍵","涙","ネクタイ","不意打ち","口癖","余韻","夜更け","片手","呼吸","まばたき","ぬくもり","耳元","仕草","名前呼び","濡れた髪"],
+relationship:["幼馴染","恋人同士","友達以上恋人未満","犬猿の仲","元恋人","片思い中","秘密の関係","主従関係","同僚","初対面","腐れ縁","両片思い","先輩と後輩","ルームメイト","期間限定の相棒"],
+mood:["甘くて切ない","気まずくてぎこちない","大人っぽく色っぽい","コミカルで賑やか","静かで穏やか","不穏でミステリアス","独占欲強め","青春っぽく爽やか","退廃的で物憂げ","胸が締め付けられる","気だるくアンニュイ","ほの暗く危うい","無自覚に甘い","少し意地悪で挑発的"],
+composition:["顔が近い至近距離の構図","後ろから抱きしめる構図","見上げる・見下ろす構図","隣同士で座る構図","手元をアップにした構図","身長差を強調した構図","振り返る瞬間の構図","横顔を並べた構図","片方が相手に寄りかかる構図","視線が交差する構図","肩越しに相手を見る構図","片方が相手の服をつまむ構図","ソファで密着して座る構図","向かい合って立つ構図","一人称視点で見つめる構図"]
+};
+const fields=[["scenario","🎬 シチュエーション"],["place","📍 場所"],["event","⚡ 起きた出来事"],["keywords","💎 関連キーワード 3つ"],["relationship","💕 ふたりの関係性"],["mood","🌙 雰囲気"],["composition","📸 構図・ポーズ"]];
+let result={},count=0;
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function draw(key){return key==="keywords"?[...pools.keywords].sort(()=>Math.random()-.5).slice(0,3):pick(pools[key])}
+function drawAll(){fields.forEach(([key])=>result[key]=draw(key));count++;render()}
+function reroll(key){result[key]=draw(key);count++;render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+document.getElementById("items").innerHTML=fields.map(([key,label])=>`<article class="card"><div class="top"><span class="label">${label}</span><button class="small" data-key="${key}">⟳ 引き直す</button></div>${key==="keywords"?`<div class="tags">${result[key].map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>`:`<div class="value">${esc(result[key])}</div>`}</article>`).join("");
+document.querySelectorAll("[data-key]").forEach(b=>b.addEventListener("click",()=>reroll(b.dataset.key)));
+document.getElementById("count").textContent=`再抽選回数：${count}回`;
+}
+document.getElementById("all").addEventListener("click",drawAll);
+document.getElementById("copy").addEventListener("click",async()=>{
+const text=`【カプガチャ】\nシチュエーション：${result.scenario}\n場所：${result.place}\n起きた出来事：${result.event}\n関連キーワード：${result.keywords.join("・")}\n関係性：${result.relationship}\n雰囲気：${result.mood}\n構図・ポーズ：${result.composition}`;
+const btn=document.getElementById("copy");
+try{await navigator.clipboard.writeText(text);btn.textContent="✓ コピーしました！"}
+catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();btn.textContent="✓ コピーしました！"}
+setTimeout(()=>btn.textContent="▢ お題をコピー",1600);
+});
+drawAll();
+</script>
+</body></html>
